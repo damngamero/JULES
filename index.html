@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Model Switcher</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f0f0f0;
+        }
+        .container {
+            text-align: center;
+            padding: 2rem;
+            border-radius: 8px;
+            background-color: white;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        h1 {
+            margin-top: 0;
+        }
+        #current-model {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #333;
+            margin: 1rem 0;
+        }
+        button {
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+            border: none;
+            border-radius: 4px;
+            background-color: #007bff;
+            color: white;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Current Model</h1>
+        <div id="current-model">Loading...</div>
+        <button id="change-model-btn">Change Model</button>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const currentModelEl = document.getElementById('current-model');
+            const changeModelBtn = document.getElementById('change-model-btn');
+
+            const models = ['gemini-2.5-flash', 'gemini-2.5-pro'];
+            let currentModel = '';
+
+            // Fetch initial model from the backend
+            const fetchModel = async () => {
+                try {
+                    const response = await fetch('/api/model');
+                    const data = await response.json();
+                    currentModel = data.model;
+                    currentModelEl.textContent = currentModel;
+                } catch (error) {
+                    console.error('Error fetching model:', error);
+                    currentModelEl.textContent = 'Error loading model.';
+                }
+            };
+
+            // Update model on the backend
+            const updateModel = async (newModel) => {
+                try {
+                    await fetch('/api/model', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ model: newModel }),
+                    });
+                    currentModel = newModel;
+                    currentModelEl.textContent = currentModel;
+                } catch (error) {
+                    console.error('Error updating model:', error);
+                    currentModelEl.textContent = 'Error updating model.';
+                }
+            };
+
+            // Handle button click
+            changeModelBtn.addEventListener('click', () => {
+                const currentIndex = models.indexOf(currentModel);
+                const nextIndex = (currentIndex + 1) % models.length;
+                const newModel = models[nextIndex];
+                updateModel(newModel);
+            });
+
+            // Initial load
+            fetchModel();
+        });
+    </script>
+</body>
+</html>
